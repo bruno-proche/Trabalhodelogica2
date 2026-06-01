@@ -1,0 +1,834 @@
+#include <iostream>
+#include <time.h>
+#include <locale.h>
+#include <thread>
+#include <chrono>
+
+using namespace std;
+int main()
+{
+	//Aleatóriedade dos números da senha
+	srand(time(NULL));
+	//
+
+	setlocale(LC_ALL, "Portuguese");
+
+	//Criação das variáveis para a dificuldade e configuração da senha
+	int escolha, dificuldade = 2, sequencia = 4, tentativas = 10, mostrar_senh = 2;
+	string cont, dificuldade_string;
+	dificuldade_string = "Médio";
+	//
+
+	do {
+		//Menu do jogo
+		cout<<"==============================MENU=============================="<<endl<<"Dificuldade atual: "<<dificuldade_string<<endl<<endl;
+		cout<<R"(Digite para escolher o que você quer fazer:                 
+                                                                
+1- Jogar                                                        
+2- Modo espectador                                              
+3- Dificuldade (Fácil - Médio - Difícil)                        
+4- Sobre                                                    
+5- Mostrar senha                                             
+6- Fim                                                          
+=================================================================)"<<endl;
+		//
+
+		//Verificação da escolha
+		while(!(cin>>escolha)|| escolha < 1 || escolha > 6) {
+			cout<<endl<<endl<<R"(Opção inválida, por favor escolha novamente:
+1- Jogar
+2- Modo espectador
+3- Dificuldade (Fácil - Médio - Difícil)
+4- Sobre
+5- Mostrar senha
+6- Fim)"<<endl;
+			cin.clear();
+			cin.ignore(1000, '\n');
+		}
+		//
+
+		system("clear");
+
+		//Variáveis para o jogo
+		int Digitos;
+		int dig1, dig2, dig3, dig4, dig5;
+		int num_certo_pos_certa = 0, num_certo_pos_errada = 0, fora_da_senha = 0;
+		//
+
+		//geração de senha
+		int senh1 = 0, senh2 = 0, senh3 = 0, senh4 = 0, senh5 = 0;
+		senh1 = (rand()%6)+1;
+
+		senh2 = (rand()%6)+1;
+		while (senh2 == senh1) {
+			senh2 = (rand()%6)+1;
+		}
+
+		senh3 = (rand()%6)+1;
+		while(senh3 == senh1 || senh3 == senh2) {
+			senh3 = (rand()%6)+1;
+		}
+
+		senh4 = (rand()%6)+1;
+		while(senh4 == senh3 || senh4 == senh2 || senh4 == senh1) {
+			senh4 = (rand()%6)+1;
+		}
+
+		senh5 = (rand()%6)+1;
+		while(senh5 == senh4 || senh5 == senh3 || senh5 == senh2 || senh5 == senh1) {
+			senh5 = (rand()%6)+1;
+		}
+		//
+
+		if (escolha == 1) {
+			//Regras do jogo
+			cout<<R"(==================================COMO JOGAR==================================
+        
+1- Digite uma sequência de números baseado na sua dificuldade. 
+
+Dificuldade fácil: sequência de 3 números.
+Dificuldade média: sequência de 4 números.
+Dificuldade difícil: sequência de 5 números.
+
+------------------------------------------------------------------
+2- Cada dígito deve estar entre 1-6.
+Exemplo: 0172 ❌
+         2345 ✔️
+         
+------------------------------------------------------------------
+3- A sequência não pode ter nenhum número repetido.
+Exemplo: 1234 ✔️
+         3355 ❌
+  
+------------------------------------------------------------------       
+4- Quando você realizar a tentativa aparecerá quantos estão na posição correta, 
+quantos na posição incorreta e quantos não fazem parte da senha.
+
+Exemplo:
+Senha:               2145
+Digitado:            1234
+Resposta: 
+         -"0 números na posição correta"
+         -"3 números na posição errada"
+         -"1 número fora da senha"
+
+------------------------------------------------------------------
+5- você terá uma quantidade determinada de tentativas, quando elas acabarem você perde automaticamente, 
+suas tentativas restantes aparecerão no topo da tela.)";
+			//
+
+			cout<<endl<<endl<<"Pra começar o jogo digite qualquer tecla: ";
+			cin>>cont;
+			system("clear");
+
+			//Dificuldade fácil
+			if (dificuldade == 1) {
+				while (tentativas >= 0) {
+					if (tentativas == 0) {
+						cout<<endl<<"==============================="<<endl<<"---------Você perdeu!----------"<<endl<<endl;
+						if (mostrar_senh != 1){
+					        cout<<"A senha correta era: "<<senh1<<senh2<<senh3<<endl<<endl;
+					}
+						break;
+					}
+					cout<<"================================"<<endl<<"Tentativas restantes: "<<tentativas<<endl<<endl;
+					if (mostrar_senh == 1){
+					    cout<<"A senha é: "<<senh1<<senh2<<senh3<<endl<<endl;
+					}
+					cout<<"Escreva seu palpite: ";
+					//Verificação se o palpite digitado é válido
+					do {
+						while(!(cin>>Digitos) || (Digitos > 999 || Digitos < 100)) {
+							cout<<"Escreva seu palpite, por favor (Com 3 números): ";
+							cin.clear();
+							cin.ignore(1000, '\n');
+						}
+						dig1 = Digitos/100;
+						dig2 = (Digitos % 100)/10;
+						dig3 = Digitos%10;
+						if((dig1 < 1 || dig1 > 6) || (dig2 < 1 || dig2 > 6) || (dig2 < 1 || dig2 > 6) || (dig1 == dig2) || (dig1 == dig3) || (dig2 == dig3)) {
+							cout<<"Escreva novamente, nenhum número pode se repetir e cada dígitos deve estar entre 1-6: ";
+						}
+					} while((dig1 < 1 || dig1 > 6) || (dig2 < 1 || dig2 > 6) || (dig2 < 1 || dig2 > 6) || (dig1 == dig2) || (dig1 == dig3) || (dig2 == dig3));
+					//
+
+					if (dig1 == senh1 && dig2 == senh2 && dig3 == senh3) {
+						cout<<endl<<"==========Parabéns você acertou!=========="<<endl<<"A senha era: "<<dig1<<dig2<<dig3<<endl<<endl;
+						break;
+					}
+
+					//Verificação primeiro dígito
+					if (dig1 == senh1) {
+						num_certo_pos_certa++;
+					}
+					else if (dig1 == senh2 || dig1 == senh3) {
+						num_certo_pos_errada++;
+					}
+					else {
+						fora_da_senha++;
+					}
+					//
+
+					//Verificação segundo dígito
+					if (dig2 == senh2) {
+						num_certo_pos_certa++;
+					}
+					else if (dig2 == senh1 || dig2 == senh3) {
+						num_certo_pos_errada++;
+					}
+					else {
+						fora_da_senha++;
+					}
+					//
+
+					//Verificação terceiro dígito
+					if (dig3 == senh3) {
+						num_certo_pos_certa++;
+					}
+					else if (dig3 == senh1 || dig3 == senh2) {
+						num_certo_pos_errada++;
+					}
+					else {
+						fora_da_senha++;
+					}
+					//
+
+					//Mostrar na tela as informações sobre o palpile
+					cout<<endl<<"- "<<num_certo_pos_certa<<" na posição correta."<<endl<<"- "<<num_certo_pos_errada<<" na posição errada."<<endl<<"- "<<fora_da_senha<<" fora da senha."<<endl<<endl;
+					tentativas--;
+					//
+
+					num_certo_pos_certa = 0, num_certo_pos_errada = 0, fora_da_senha = 0;
+				}
+			}
+			//
+
+			//Dificuldade Média
+			if (dificuldade == 2) {
+				while (tentativas >= 0) {
+					if (tentativas == 0) {
+						cout<<endl<<"==============================="<<endl<<"---------Você perdeu!----------"<<endl<<endl;
+						if (mostrar_senh != 1){
+					        cout<<"A senha correta era: "<<senh1<<senh2<<senh3<<senh4<<endl<<endl;
+					}
+						break;
+					}
+					cout<<"================================"<<endl<<"Tentativas restantes: "<<tentativas<<endl<<endl;
+					if (mostrar_senh == 1){
+					    cout<<"A senha é: "<<senh1<<senh2<<senh3<<senh4<<endl<<endl;
+					}
+					cout<<"Escreva seu palpite: ";
+					//Verificação se o palpide digitado é válido
+					do {
+						while(!(cin>>Digitos) || (Digitos > 9999 || Digitos < 1000)) {
+							cout<<"Escreva seu palpite, por favor (Com 4 números): ";
+							cin.clear();
+							cin.ignore(1000, '\n');
+						}
+						dig1 = Digitos/1000;
+						dig2 = (Digitos % 1000)/100;
+						dig3 = (Digitos%100)/10;
+						dig4 = Digitos%10;
+
+						if((dig1 < 1 || dig1 > 6) || (dig2 < 1 || dig2 > 6) || (dig3 < 1 || dig3 > 6) || (dig4 < 1 || dig4 > 6) || (dig1 == dig2) || (dig1 == dig3) || (dig1 == dig4) || (dig2 == dig3)|| (dig2 == dig4) || (dig3 == dig4)) {
+							cout<<"Escreva novamente, nenhum número pode se repetir e cada dígitos deve estar entre 1-6: ";
+							cin.clear();
+							cin.ignore(1000, '\n');
+						}
+					} while((dig1 < 1 || dig1 > 6) || (dig2 < 1 || dig2 > 6) || (dig3 < 1 || dig3 > 6) || (dig4 < 1 || dig4 > 6) || (dig1 == dig2) || (dig1 == dig3) || (dig1 == dig4) || (dig2 == dig3)|| (dig2 == dig4) || (dig3 == dig4));
+					//
+
+					if (dig1 == senh1 && dig2 == senh2 && dig3 == senh3 && dig4 == senh4) {
+						cout<<endl<<"==========Parabéns você acertou!=========="<<endl<<"A senha era: "<<dig1<<dig2<<dig3<<dig4<<endl<<endl;
+						break;
+					}
+
+					//Verificação primeiro dígito
+					if (dig1 == senh1) {
+						num_certo_pos_certa++;
+					}
+					else if (dig1 == senh2 || dig1 == senh3 || dig1 == senh4) {
+						num_certo_pos_errada++;
+					}
+					else {
+						fora_da_senha++;
+					}
+					//
+
+					//Verificação segundo dígito
+					if (dig2 == senh2) {
+						num_certo_pos_certa++;
+					}
+					else if (dig2 == senh1 || dig2 == senh3 || dig2 == senh4) {
+						num_certo_pos_errada++;
+					}
+					else {
+						fora_da_senha++;
+					}
+					//
+
+					//Verificação terceiro dígito
+					if (dig3 == senh3) {
+						num_certo_pos_certa++;
+					}
+					else if (dig3 == senh1 || dig3 == senh2 || dig3 == senh4) {
+						num_certo_pos_errada++;
+					}
+					else {
+						fora_da_senha++;
+					}
+					//
+
+					//Verificação do quarto dígito
+					if (dig4 == senh4) {
+						num_certo_pos_certa++;
+					}
+					else if (dig4 == senh1 || dig4 == senh2 || dig4 == senh3) {
+						num_certo_pos_errada++;
+					}
+					else {
+						fora_da_senha++;
+					}
+					//
+
+					//Mostrar na tela as informações sobre o palpile
+					cout<<endl<<"- "<<num_certo_pos_certa<<" na posição correta."<<endl<<"- "<<num_certo_pos_errada<<" na posição errada."<<endl<<"- "<<fora_da_senha<<" fora da senha."<<endl<<endl;
+					tentativas--;
+					//
+
+					num_certo_pos_certa = 0, num_certo_pos_errada = 0, fora_da_senha = 0;
+				}
+			}
+			//
+
+			//Dificuldade difícil
+			if (dificuldade == 3) {
+				while (tentativas >= 0) {
+					if (tentativas == 0) {
+						cout<<endl<<"==============================="<<endl<<"---------Você perdeu!----------"<<endl<<endl;
+						if (mostrar_senh != 1){
+					        cout<<"A senha correta era: "<<senh1<<senh2<<senh3<<senh4<<senh5<<endl<<endl;
+					}
+						break;
+					}
+					cout<<"================================"<<endl<<"Tentativas restantes: "<<tentativas<<endl<<endl;
+					if (mostrar_senh == 1){
+					    cout<<"A senha é: "<<senh1<<senh2<<senh3<<senh4<<senh5<<endl<<endl;
+					}
+					cout<<"Escreva seu palpite: ";
+					//Verificação se o palpide digitado é válido
+					do {
+						while(!(cin>>Digitos) || (Digitos > 99999 || Digitos < 10000)) {
+							cout<<"Escreva seu palpite, por favor (Com 5 números): ";
+							cin.clear();
+							cin.ignore(1000, '\n');
+						}
+						dig1 = Digitos/10000;
+						dig2 = (Digitos % 10000)/1000;
+						dig3 = (Digitos%1000)/100;
+						dig4 = (Digitos%100)/10;
+						dig5 = Digitos%10;
+
+						while((dig1 < 1 || dig1 > 6) || (dig2 < 1 || dig2 > 6) || (dig3 < 1 || dig3 > 6) || (dig4 < 1 || dig4 > 6) || (dig5 < 1 || dig5 > 6) || (dig1 == dig2) || (dig1 == dig3) || (dig1 == dig4) || (dig1 == dig5) || (dig2 == dig3) || (dig2 == dig4) ||  (dig2 == dig5) || (dig3 == dig4) || (dig3 == dig5) || (dig4 == dig5)) {
+							cout<<"Escreva novamente, nenhum número pode se repetir e cada dígitos deve estar entre 1-6: ";
+							cin.clear();
+							cin.ignore(1000, '\n');
+							break;
+						}
+					} while((dig1 < 1 || dig1 > 6) || (dig2 < 1 || dig2 > 6) || (dig3 < 1 || dig3 > 6) || (dig4 < 1 || dig4 > 6) || (dig5 < 1 || dig5 > 6) || (dig1 == dig2) || (dig1 == dig3) || (dig1 == dig4) || (dig1 == dig5) || (dig2 == dig3) || (dig2 == dig4) ||  (dig2 == dig5) || (dig3 == dig4) || (dig3 == dig5) || (dig4 == dig5));
+					//
+
+					if (dig1 == senh1 && dig2 == senh2 && dig3 == senh3 && dig4 == senh4 && dig5 == senh5) {
+						cout<<endl<<"==========Parabéns você acertou!=========="<<endl<<"A senha era: "<<dig1<<dig2<<dig3<<dig4<<dig5<<endl<<endl;
+						break;
+					}
+
+					//Verificação primeiro dígito
+					if (dig1 == senh1) {
+						num_certo_pos_certa++;
+					}
+					else if (dig1 == senh2 || dig1 == senh3 || dig1 == senh4 || dig1 == senh5) {
+						num_certo_pos_errada++;
+					}
+					else {
+						fora_da_senha++;
+					}
+					//
+
+					//Verificação segundo dígito
+					if (dig2 == senh2) {
+						num_certo_pos_certa++;
+					}
+					else if (dig2 == senh1 || dig2 == senh3 || dig2 == senh4 || dig2 == senh5) {
+						num_certo_pos_errada++;
+					}
+					else {
+						fora_da_senha++;
+					}
+					//
+
+					//Verificação terceiro dígito
+					if (dig3 == senh3) {
+						num_certo_pos_certa++;
+					}
+					else if (dig3 == senh1 || dig3 == senh2 || dig3 == senh4 || dig3 == senh5) {
+						num_certo_pos_errada++;
+					}
+					else {
+						fora_da_senha++;
+					}
+					//
+
+					//Verificação do quarto dígito
+					if (dig4 == senh4) {
+						num_certo_pos_certa++;
+					}
+					else if (dig4 == senh1 || dig4 == senh2 || dig4 == senh3 || dig4 == senh5) {
+						num_certo_pos_errada++;
+					}
+					else {
+						fora_da_senha++;
+					}
+					//
+
+					//Verificação do quinto dígito
+					if (dig5 == senh5) {
+						num_certo_pos_certa++;
+					}
+					else if (dig5 == senh1 || dig5 == senh2 || dig5 == senh3 || dig5 == senh4) {
+						num_certo_pos_errada++;
+					}
+					else {
+						fora_da_senha++;
+					}
+					//
+
+					//Mostrar na tela as informações sobre o palpile
+					cout<<endl<<"- "<<num_certo_pos_certa<<" na posição correta."<<endl<<"- "<<num_certo_pos_errada<<" na posição errada."<<endl<<"- "<<fora_da_senha<<" fora da senha."<<endl<<endl;
+					tentativas--;
+					//
+
+					num_certo_pos_certa = 0, num_certo_pos_errada = 0, fora_da_senha = 0;
+				}
+			}
+			//
+
+			//Colocar a dificuldade no médio para voltar pro menu.
+			dificuldade = 2, sequencia = 4, tentativas = 10;
+			dificuldade_string = "Médio";
+			//
+			cout<<"Digite algo para voltar para o menu: ";
+			cin>>cont;
+			system("clear");
+		}
+
+		//Programa jogando sozinho
+
+		//Dificuldade Fácil
+		if (escolha == 2 && dificuldade == 1) {
+			while (tentativas >= 0) {
+				if (tentativas == 0) {
+					cout<<endl<<"==============================="<<endl<<"---------Você perdeu!----------"<<endl<<endl;
+				    if (mostrar_senh != 1){
+					cout<<"A senha correta era: "<<senh1<<senh2<<senh3<<endl<<endl;
+					}
+					this_thread::sleep_for(chrono::seconds(7));
+					system ("clear");
+					break;
+				}
+				cout<<"================================"<<endl<<"Tentativas restantes: "<<tentativas<<endl<<endl;
+				if (mostrar_senh == 1){
+			        cout<<"A senha é: "<<senh1<<senh2<<senh3<<endl<<endl;
+				}
+				cout<<"Computador pensando... "<<endl;
+				this_thread::sleep_for(chrono::seconds(5));
+				//Chute do Computador, sempre aleatório
+				dig1 = (rand()%6)+1;
+
+				dig2 = (rand()%6)+1;
+				while(dig2 == dig1) {
+					dig2 = (rand()%6)+1;
+				}
+
+				dig3 = (rand()%6)+1;
+				while(dig3 == dig1 || dig3 == dig2) {
+					dig3 = (rand()%6)+1;
+				}
+				//
+
+				cout<<endl<<"Computador tentou: "<<dig1<<dig2<<dig3<<endl;
+
+				if (dig1 == senh1 && dig2 == senh2 && dig3 == senh3) {
+					cout<<endl<<"========== O computador acertou!=========="<<endl<<"A senha era: "<<dig1<<dig2<<dig3<<endl<<endl;
+					break;
+				}
+
+				//Verificação primeiro dígito
+				if (dig1 == senh1) {
+					num_certo_pos_certa++;
+				}
+				else if (dig1 == senh2 || dig1 == senh3) {
+					num_certo_pos_errada++;
+				}
+				else {
+					fora_da_senha++;
+				}
+				//
+
+				//Verificação segundo dígito
+				if (dig2 == senh2) {
+					num_certo_pos_certa++;
+				}
+				else if (dig2 == senh1 || dig2 == senh3) {
+					num_certo_pos_errada++;
+				}
+				else {
+					fora_da_senha++;
+				}
+				//
+
+				//Verificação terceiro dígito
+				if (dig3 == senh3) {
+					num_certo_pos_certa++;
+				}
+				else if (dig3 == senh1 || dig3 == senh2) {
+					num_certo_pos_errada++;
+				}
+				else {
+					fora_da_senha++;
+				}
+				//
+
+				cout<<endl<<"- "<<num_certo_pos_certa<<" na posição correta."<<endl<<"- "<<num_certo_pos_errada<<" na posição errada."<<endl<<"- "<<fora_da_senha<<" fora da senha."<<endl<<endl;
+				tentativas--;
+				num_certo_pos_certa = 0, num_certo_pos_errada = 0, fora_da_senha = 0;
+			}
+
+		}
+		//
+
+		//Dificuldade Média
+		if (escolha == 2 && dificuldade == 2) {
+			while (tentativas >= 0) {
+				if (tentativas == 0) {
+					cout<<endl<<"==============================="<<endl<<"---------Você perdeu!----------"<<endl<<endl;
+					if (mostrar_senh != 1){
+					cout<<"A senha correta era: "<<senh1<<senh2<<senh3<<senh4<<endl<<endl;
+					}
+					this_thread::sleep_for(chrono::seconds(7));
+					system ("clear");
+					break;
+
+				}
+				cout<<"================================"<<endl<<"Tentativas restantes: "<<tentativas<<endl<<endl;
+				if (mostrar_senh == 1){
+				    cout<<"A senha é: "<<senh1<<senh2<<senh3<<senh4<<endl<<endl;
+				}
+				cout<<"Computador pensando... "<<endl;
+				this_thread::sleep_for(chrono::seconds(5));
+				//Chute do Computador, sempre aleatório
+				dig1 = (rand()%6)+1;
+
+				dig2 = (rand()%6)+1;
+				while(dig2 == dig1) {
+					dig2 = (rand()%6)+1;
+				}
+
+				dig3 = (rand()%6)+1;
+				while(dig3 == dig1 || dig3 == dig2) {
+					dig3 = (rand()%6)+1;
+				}
+
+				dig4 = (rand()%6)+1;
+				while(dig4 == dig1 || dig4 == dig2 || dig4 == dig3) {
+					dig4 = (rand()%6)+1;
+				}
+				//
+				cout<<endl<<"Computador tentou: "<<dig1<<dig2<<dig3<<dig4<<endl;
+
+
+				if (dig1 == senh1 && dig2 == senh2 && dig3 == senh3 && dig4 == senh4) {
+					cout<<endl<<"========== O computador acertou!=========="<<endl<<"A senha era: "<<dig1<<dig2<<dig3<<dig4<<endl<<endl;
+					break;
+				}
+
+				//Verificação primeiro dígito
+				if (dig1 == senh1) {
+					num_certo_pos_certa++;
+				}
+				else if (dig1 == senh2 || dig1 == senh3 || dig1 == senh4) {
+					num_certo_pos_errada++;
+				}
+				else {
+					fora_da_senha++;
+				}
+				//
+
+				//Verificação segundo dígito
+				if (dig2 == senh2) {
+					num_certo_pos_certa++;
+				}
+				else if (dig2 == senh1 || dig2 == senh3 || dig2 == senh4) {
+					num_certo_pos_errada++;
+				}
+				else {
+					fora_da_senha++;
+				}
+				//
+
+				//Verificação terceiro dígito
+				if (dig3 == senh3) {
+					num_certo_pos_certa++;
+				}
+				else if (dig3 == senh1 || dig3 == senh2 || dig3 == senh4) {
+					num_certo_pos_errada++;
+				}
+				else {
+					fora_da_senha++;
+				}
+				//
+
+				//Verificação do quarto dígito
+				if (dig4 == senh4) {
+					num_certo_pos_certa++;
+				}
+				else if (dig4 == senh1 || dig4 == senh2 || dig4 == senh3) {
+					num_certo_pos_errada++;
+				}
+				else {
+					fora_da_senha++;
+				}
+				//
+
+				cout<<endl<<"- "<<num_certo_pos_certa<<" na posição correta."<<endl<<"- "<<num_certo_pos_errada<<" na posição errada."<<endl<<"- "<<fora_da_senha<<" fora da senha."<<endl<<endl;
+				tentativas--;
+
+				num_certo_pos_certa = 0, num_certo_pos_errada = 0, fora_da_senha = 0;
+			}
+		}
+		//
+
+		//Dificuldade Difícil
+		if (escolha == 2 && dificuldade == 3) {
+			while (tentativas >= 0) {
+				if (tentativas == 0) {
+					cout<<endl<<"==============================="<<endl<<"---------Você perdeu!----------"<<endl<<endl;
+					if (mostrar_senh != 1){
+					cout<<"A senha correta era: "<<senh1<<senh2<<senh3<<senh4<<senh5<<endl<<endl;
+					}
+					this_thread::sleep_for(chrono::seconds(7));
+					system ("clear");
+					break;
+
+				}
+				cout<<"================================"<<endl<<"Tentativas restantes: "<<tentativas<<endl<<endl;
+				if (mostrar_senh == 1){
+				    cout<<"A senha é: "<<senh1<<senh2<<senh3<<senh4<<senh5<<endl<<endl;
+				}
+				cout<<"Computador pensando... "<<endl;
+				this_thread::sleep_for(chrono::seconds(5));
+				//Chute do computador, sempre aleatório
+				dig1 = (rand()%6)+1;
+
+				dig2 = (rand()%6)+1;
+				while(dig2 == dig1) {
+					dig2 = (rand()%6)+1;
+				}
+
+				dig3 = (rand()%6)+1;
+				while(dig3 == dig1 || dig3 == dig2) {
+					dig3 = (rand()%6)+1;
+				}
+
+				dig4 = (rand()%6)+1;
+				while(dig4 == dig1 || dig4 == dig2 || dig4 == dig3) {
+					dig4 = (rand()%6)+1;
+				}
+				dig5 = (rand()%6)+1;
+				while(dig5 == dig1 || dig5 == dig2 || dig5 == dig3 || dig5 == dig4) {
+					dig5 = (rand()%6)+1;
+				}
+				//
+				cout<<endl<<"Computador tentou: "<<dig1<<dig2<<dig3<<dig4<<dig5<<endl;
+
+
+				if (dig1 == senh1 && dig2 == senh2 && dig3 == senh3 && dig4 == senh4 && dig5 == senh5) {
+					cout<<endl<<"========== O computador acertou!=========="<<endl<<"A senha era: "<<dig1<<dig2<<dig3<<dig4<<dig5<<endl<<endl;
+					break;
+				}
+
+				//Verificação primeiro dígito
+				if (dig1 == senh1) {
+					num_certo_pos_certa++;
+				}
+				else if (dig1 == senh2 || dig1 == senh3 || dig1 == senh4 || dig1 == senh5) {
+					num_certo_pos_errada++;
+				}
+				else {
+					fora_da_senha++;
+				}
+
+				//Verificação segundo dígito
+				if (dig2 == senh2) {
+					num_certo_pos_certa++;
+				}
+				else if (dig2 == senh1 || dig2 == senh3 || dig2 == senh4 || dig2 == senh5) {
+					num_certo_pos_errada++;
+				}
+				else {
+					fora_da_senha++;
+				}
+				//
+
+				//Verificação terceiro dígito
+				if (dig3 == senh3) {
+					num_certo_pos_certa++;
+				}
+				else if (dig3 == senh1 || dig3 == senh2 || dig3 == senh4 || dig3 == senh5) {
+					num_certo_pos_errada++;
+				}
+				else {
+					fora_da_senha++;
+				}
+				//
+
+				//Verificação do quarto dígito
+				if (dig4 == senh4) {
+					num_certo_pos_certa++;
+				}
+				else if (dig4 == senh1 || dig4 == senh2 || dig4 == senh3 || dig4 == senh5) {
+					num_certo_pos_errada++;
+				}
+				else {
+					fora_da_senha++;
+				}
+				//
+
+				//Verificação do quinto dígito
+				if (dig5 == senh5) {
+					num_certo_pos_certa++;
+				}
+				else if (dig5 == senh1 || dig5 == senh2 || dig5 == senh3 || dig5 == senh4) {
+					num_certo_pos_errada++;
+				}
+				else {
+					fora_da_senha++;
+				}
+				//
+
+				cout<<endl<<"- "<<num_certo_pos_certa<<" na posição correta."<<endl<<"- "<<num_certo_pos_errada<<" na posição errada."<<endl<<"- "<<fora_da_senha<<" fora da senha."<<endl<<endl;
+				tentativas--;
+
+				num_certo_pos_certa = 0, num_certo_pos_errada = 0, fora_da_senha = 0;
+			}
+		}
+		//
+
+		//
+
+
+		//Escolha da dificuldade
+		if (escolha == 3) {
+			cout<<endl<<R"(===========================================DIFICULDADE===========================================
+            
+1- Fácil: nessa dificuldade você terá que acertar uma sequência de 3 dígitos e terá 08 tentativas 
+para isso.
+2- Médio: nessa dificuldade você terá que acertar uma sequência de 4 dígitos e terá 10 tentativas 
+para isso.
+3- Difícil: nessa dificuldade você terá que acertar uma sequência de 5 dígitos e terá 12 tentativas 
+para isso.)"<<endl;
+
+			//Verificação da escolha
+		while(!(cin>>dificuldade)|| dificuldade < 1 || dificuldade > 3) {
+			cout<<endl<<endl<<R"(Opção inválida, por favor escolha novamente:
+    
+1- Fácil: nessa dificuldade o jogador terá que acertar uma sequência de 3 dígitos e terá 08 tentativas 
+para isso.
+2- Média: nessa dificuldade o jogador terá que acertar uma sequência de 4 dígitos e terá 10 tentativas 
+para isso. Essa é a dificuldade padrão, ou seja, se não for alterada, é nessa dificuldade que o jogo 
+irá rodar.
+3- Difícil: nessa dificuldade o jogador terá que acertar uma sequência de 5 dígitos e terá 12 tentativas 
+para isso)"<<endl;
+			cin.clear();
+			cin.ignore(1000, '\n');
+		}
+			//
+			
+
+			//Definição das informações baseado na dificuldade escolhida
+			if(dificuldade == 1) {
+				dificuldade_string = "Fácil";
+				sequencia = 3;
+				tentativas = 8;
+			}
+
+			else if(dificuldade == 2) {
+				dificuldade_string = "Médio";
+				sequencia = 4;
+				tentativas = 10;
+			}
+
+			else if(dificuldade == 3) {
+				dificuldade_string = "Difícil";
+				sequencia = 5;
+				tentativas = 12;
+			}
+			//
+
+			cout<<endl<<"Você escolheu a dificuldade: "<<dificuldade_string<<endl<<"Digite qualquer tecla para voltar para o menu:";
+			cin>>cont;
+			system("clear");
+
+		}
+		//
+
+		//Informações sobre a equipe
+		if (escolha == 4) {
+			cout<<R"(==============================EQUIPE==============================
+- Artur Soares Duarte
+- Bruno Proche de Oliveira
+- Lucas Ternes
+------------------------------------------
+DATA: 06/2026
+------------------------------------------
+PROFESSOR: Alex Rese
+------------------------------------------
+DISCIPLINA: Algoritmos e Programação)"<<endl<<endl;
+
+			cout<<"Digite qualquer coisa para voltar para o menu: ";
+			cin>>cont;
+			system("clear");
+
+		}
+		//
+
+		//Escolha da visibilidade da senha
+		
+		if (escolha == 5) {
+			cout<<R"(==================================CONFIGURAÇÃO DA SENHA==================================
+1- Mostrar a senha enquanto joga.
+2- Esconder a senha.
+)";
+            while(!(cin>>mostrar_senh) || mostrar_senh < 1 || mostrar_senh > 2) {
+				cout<<endl<<R"(Opção inválida, por favor escolha novamente:
+    
+1- Mostrar a senha enquanto joga.
+2- Esconder a senha.
+)"<<endl;
+			cin.clear();
+			cin.ignore(1000, '\n');
+		    }
+		    cout<<endl<<"Digite qualquer coisa para voltar para o menu: ";
+			cin>>cont;
+			system("clear");
+		}
+			
+		if (escolha == 6) {
+			cout<<"O jogo foi finalizado, obrigado por jogar.";
+			return 0;
+		}
+
+	} while(true);
+
+	return 0;
+} 
